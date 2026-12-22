@@ -1,0 +1,63 @@
+:root {
+  color-scheme: light;
+  --grund: #EDF3F1; --flaeche: #FFFFFF; --tinte: #17343A; --leise: #48636A;
+  --akzent: #B9421F; --petrol: #17474F; --matte: #5FA08C; --linie: #CFDDD9;
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font: 400 1.1875rem/1.45 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  background: var(--grund); color: var(--tinte); -webkit-tap-highlight-color: transparent;
+}
+#app {
+  max-width: 34rem; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 1.25rem) 1.25rem calc(env(safe-area-inset-bottom) + 1.25rem);
+}
+h1 { font-size: 2.25rem; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 1.375rem; line-height: 1.2; }
+h1:focus { outline: none; }
+.leise { color: var(--leise); }
+.figur { display: block; width: 100%; height: auto; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--akzent); outline-offset: 3px; }
+.haupt { width: 100%; min-height: 4rem; padding: 0 1.5rem; border-radius: 1.25rem; background: var(--akzent); color: #fff; font-size: 1.375rem; font-weight: 700; }
+.haupt:active { background: #97341A; }
+.neben { width: 100%; min-height: 3.25rem; font-weight: 600; color: var(--petrol); }
+.stapel { display: grid; gap: 1rem; }
+.unten { margin-top: auto; padding-top: 1.5rem; }
+
+.start { background: var(--petrol); color: #fff; border-radius: 1.75rem; padding: 1.5rem; margin-top: 1.5rem; }
+.start .figur { margin: 0 0 1rem; background: #DCEAE5; border-radius: 1.1rem; }
+.start p { margin: .4rem 0 1.25rem; color: #D6E6E3; }
+details { border-top: 1px solid var(--linie); }
+details:last-of-type { border-bottom: 1px solid var(--linie); }
+summary { min-height: 3.75rem; display: flex; align-items: center; justify-content: space-between; font-weight: 650; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 1.75rem; font-weight: 400; color: var(--leise); }
+details[open] summary::after { content: "–"; }
+details > div { padding-bottom: 1.25rem; }
+details ul { padding-left: 1.2rem; display: grid; gap: .5rem; }
+.liste { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
+.liste li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; align-items: start; }
+.liste .figur { background: var(--flaeche); border-radius: .9rem; }
+.liste p { font-size: 1.0625rem; color: var(--leise); }
+
+/* Übungsansicht */
+.player { flex: 1; display: flex; flex-direction: column; }
+.kopf { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.kopf button { min-height: 2.75rem; padding: 0 .25rem; font-weight: 600; color: var(--petrol); }
+.schritte { display: flex; gap: .25rem; margin: .5rem 0 0; }
+.schritte i { flex: 1; height: .375rem; border-radius: 1rem; background: var(--linie); }
+.schritte i.fertig { background: var(--matte); }
+.schritte i.jetzt { background: var(--akzent); }
+.buehne { margin-top: .75rem; }
+.buehne .figur, .stapel > .figur { max-height: 32dvh; }
+.zeit { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+.zeit b { font-size: 3.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.atem { font-size: 1.25rem; font-weight: 700; color: var(--akzent); text-align: right; text-wrap: balance; }
+.player h1 { font-size: 1.875rem; margin: .1rem 0 .4rem; }
+.leichter { margin-top: .85rem; padding: .85rem 1rem; background: var(--flaeche); border-radius: 1rem; font-size: 1.0625rem; }
+.tasten { position: sticky; bottom: 0; padding: .75rem 0 calc(env(safe-area-inset-bottom) + .75rem); margin-bottom: calc(-1.25rem - env(safe-area-inset-bottom)); background: var(--grund); display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: .6rem; align-items: center; }
+.tasten button { min-height: 4rem; border-radius: 1.25rem; font-weight: 650; background: #DCE8E4; color: var(--petrol); }
+.tasten .haupt { background: var(--akzent); color: #fff; padding: 0; }
+.tasten button:disabled { opacity: .4; }
