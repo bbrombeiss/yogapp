@@ -4,7 +4,8 @@ html { -webkit-text-size-adjust: 100%; height: 100%; background: linear-gradient
 body { font: 400 1.1875rem/1.42 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--tinte); min-height: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 body.da { transition: color 1.6s; }
 #rand { position: fixed; bottom: 0; left: 0; right: 0; height: 6px; background-color: var(--unten); }
-#buehne { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#buehne { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s; }
+#buehne.da { opacity: 1; }
 #schleier { position: fixed; inset: 0; background: linear-gradient(var(--oben), var(--unten) 60%); opacity: 0; pointer-events: none; transition: opacity .35s; }
 #schleier.zu { opacity: 1; }
 #app { position: relative; }

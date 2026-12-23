@@ -25,13 +25,18 @@
   const STIMMUNG = { sitz: 'morgen', ankommen: 'daemmerung', knieBrust: 'morgen', bruecke: 'morgen', katzeKuh: 'vormittag', kind: 'vormittag', berg: 'mittag', armeHeben: 'mittag', halbeVorbeuge: 'nachmittag', vorbeuge: 'abend', entspannung: 'nacht' };
   const FARBEN = Object.fromEntries(Object.entries(LICHT).map(([k, l]) => [k, Object.fromEntries(['oben', 'mitte', 'unten', 'sonne', 'licht', 'himmel'].map((f) => [f, hex(l[f])]))]));
 
+  const fassung = (document.currentScript.src.split('?')[1] || '');
+  const nachladen = (datei) => new Promise((gut, schlecht) => {
+    const el = document.createElement('script'); el.src = datei + (fassung && '?' + fassung); el.onload = gut; el.onerror = schlecht; document.head.append(el);
+  });
+
   // ---------- Bühne: hält die Figur in Bewegung ----------
   const buehne = {
     figur: null, dpr: Math.min(window.devicePixelRatio || 1, 2), bew: BEWEGUNG.sitz, name: 'sitz', art: 'ruhe', t: 0, zeit: 0, tempo: 1, licht: 'morgen',
     vonZustand: null, blende: 1, blendeZeit: 1, kamVon: null, kamT: 1, kamZeit: 1, dreh: 0, kipp: 0, dreht: false, ruhtSeit: 0, atem: 0, lid: 1, rahmen: null, rahmenN: 0, feld: null, farben: null,
 
-    starte() {
-      try { this.figur = new Koerper.Figur3D(leinwand, FIGUR); } catch (e) { console.warn(e); leinwand.hidden = true; return; }
+    async starte() {
+      try { await nachladen('modell.js'); this.figur = new Koerper.Figur3D(leinwand, FIGUR); await this.figur.bereit; } catch (e) { console.warn(e); leinwand.hidden = true; return; }
       this.farben = structuredClone(FARBEN[this.licht]);
       this.groesse(); addEventListener('resize', () => this.groesse());
       let zuletzt = performance.now(), n = 0, summe = 0, probe = null, fest = false;
@@ -52,7 +57,7 @@
         }
         this.schritt(Math.min(roh, 0.1)); this.zeichne();
       };
-      requestAnimationFrame(bild);
+      requestAnimationFrame(bild); this.da = true; leinwand.classList.add('da');
     },
     groesse() { const w = innerWidth, h = Math.max(innerHeight, document.documentElement.clientHeight); leinwand.width = Math.round(w * this.dpr); leinwand.height = Math.round(h * this.dpr); this.w = w; this.h = h; },
 
@@ -117,7 +122,7 @@
     },
     // Standbilder für die Übungsliste
     vorschau(name, ziel) {
-      if (!this.figur) return;
+      if (!this.da || !ziel.isConnected) return;
       const b = BEWEGUNG[name], w = 116, h = 88, merk = [leinwand.width, leinwand.height], sp = b.rund ? probe(b.kreis, name === 'katzeKuh' ? 5.2 : 4.2) : b.ruhe.pkt[0].s;
       leinwand.width = w * 3; leinwand.height = h * 3;
       this.figur.zeichne({ kn: fertig(sp, 0.3, 0), atem: 0.3, lid: b.lid === 0 ? 0 : 1, kamera: b.kamera, feld: { x: 5, y: 6, w: w - 10, h: h - 10 }, farben: FARBEN[STIMMUNG[name]], dpr: 3, sonne: { x: w / 2, y: h * 0.48, r: h * 0.4, st: 0.9 }, halb: 0.85 });
@@ -196,7 +201,7 @@
       </section>`);
     bei('.haupt', () => { Klang.start(); blendeUm(uebe); });
     bei('#gruss', () => blendeUm(gruss));
-    setTimeout(() => app.querySelectorAll('canvas[data-b]').forEach((c) => buehne.vorschau(c.dataset.b, c)), 900);
+    setTimeout(() => figurDa.then(() => app.querySelectorAll('canvas[data-b]').forEach((c) => buehne.vorschau(c.dataset.b, c))), 900);
   }
 
   // ---------- Übungsablauf ----------
@@ -311,10 +316,13 @@
 
   // Anruf, Sperre oder App-Wechsel: anhalten statt weiterlaufen
   document.addEventListener('visibilitychange', () => { if (document.hidden) pausiere(true); });
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+  // Erst den Text zeigen, dann die großen Dateien holen: Figur, danach Stimme
+  const figurDa = new Promise((r) => setTimeout(() => buehne.starte().then(r), 30));
+  figurDa.then(() => nachladen('stimme.js')).catch(() => {}).then(() => { // danach alles für den Betrieb ohne Internet ablegen
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
   if (speicher.lies('begruesst', false)) start(); else gruss();
   setTimeout(() => document.body.classList.add('da'), 200);
-  setTimeout(() => buehne.starte(), 30); // erst den Text zeigen, dann das Netz berechnen
   if (param.has('tempo')) window.yoga = { buehne, gehe, takt, lauf: () => lauf, uebe, geschafft, start, gruss };
 })();

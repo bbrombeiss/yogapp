@@ -4,9 +4,9 @@ const GRUSS = {
   titel: 'Frohe Weihnachten, Papa!',
   text: [
     'Die Matte hast du schon. Hier kommt der Rest: ein ruhiger Einstieg ins Yoga, Schritt für Schritt und nur für dich.',
-    'Du musst dafür weder sportlich noch beweglich sein. Leg die Matte aus, stell das iPhone daneben und hör einfach zu.',
+    'Leg die Matte aus, stell das iPhone daneben und hör einfach zu.',
   ],
-  unterschrift: '', // z. B. 'Dein Bene'
+  unterschrift: '', // optional, erscheint unter dem Gruß
 };
 
 // So sieht die Figur aus. Farben als Hex-Wert, passend zu deinem Vater und seiner Matte.
@@ -16,10 +16,11 @@ const FIGUR = {
   haar: '#A6A8AB',
   haut: '#E0A585',
   matte: '#5E9A8A',
-  bart: false, // true = kurzer Bart in Haarfarbe
 };
 
 // ansage: wird vor der Übung vorgelesen · dauer: Sekunden · hinweise: [Sekunde, Text] während der Übung
+// Achtung: name, ansage, leichter, hinweise, ein und aus werden vorgelesen. Die Aufnahmen liegen in stimme.js
+// unter genau diesem Text. Wer hier etwas ändert, braucht eine neue Aufnahme, sonst bleibt es an der Stelle still.
 // bewegung: Name des Ablaufs in bewegung.js · ein/aus: Worte zum Atem bei bewegten Übungen
 const EINHEITEN = [
   {

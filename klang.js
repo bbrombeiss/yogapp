@@ -1,21 +1,22 @@
-// Stimme, Klangschale und eine leise Klangfläche. Alles entsteht im Gerät, ohne Tondateien.
+// Stimme (Aufnahmen in stimme.js), Klangschale und eine leise Klangfläche, die im Gerät entsteht.
 const Klang = (function () {
   const lies = (k) => { try { return localStorage.getItem('yoga.' + k) !== 'false'; } catch { return true; } };
   const merke = (k, v) => { try { localStorage.setItem('yoga.' + k, v); } catch { /* privater Modus */ } };
   const an = { stimme: lies('stimme'), musik: lies('musik') };
-  let ctx, summe, hall, flaeche, laeuft = false, aktuelle = null;
+  let ctx, summe, hall, flaeche, sprecher, laeuft = false, aktuelle = null;
 
-  let frei = false;
   function start() {
-    // iPhones erlauben die Stimme erst, wenn sie direkt beim Tippen einmal angestoßen wurde
-    if (!frei && 'speechSynthesis' in window) { frei = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+    // Als Medienwiedergabe anmelden, sonst bleibt die Stimme bei stumm geschaltetem iPhone aus
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* ältere Geräte */ }
     try {
       if (!ctx) {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         summe = ctx.createDynamicsCompressor(); summe.connect(ctx.destination);
+        sprecher = ctx.createGain(); sprecher.connect(summe);
         const n = Math.floor(ctx.sampleRate * 3.5), b = ctx.createBuffer(2, n, ctx.sampleRate);
         for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let tief = 0; for (let i = 0; i < n; i++) { tief += ((Math.random() * 2 - 1) - tief) * 0.35; d[i] = tief * Math.pow(1 - i / n, 2.6); } }
         hall = ctx.createConvolver(); hall.buffer = b; const g = ctx.createGain(); g.gain.value = 0.55; hall.connect(g).connect(summe);
+        const raum = ctx.createGain(); raum.gain.value = 0.05; sprecher.connect(raum).connect(hall); // ein Hauch Raum für die Stimme
         flaeche = ctx.createGain(); flaeche.gain.value = 0;
         const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 620; f.Q.value = 0.3;
         f.connect(flaeche); flaeche.connect(summe); flaeche.connect(hall);
@@ -44,22 +45,27 @@ const Klang = (function () {
     });
   }
 
-  const kann = 'speechSynthesis' in window;
-  function wahl() {
-    const de = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('de'));
-    return de.find((v) => /premium|enhanced|erweitert/i.test(v.name + v.voiceURI)) || de.find((v) => /anna|helena|petra/i.test(v.name)) || de[0];
+  const aufnahme = (text) => (typeof STIMME === 'undefined' ? null : STIMME[text]);
+  function still() {
+    const war = aktuelle; aktuelle = null; if (!war) return;
+    clearTimeout(war.wache); pegel(soll(), 1.5);
+    if (war.quelle) { const t = ctx.currentTime, g = war.laut.gain; g.setValueAtTime(1, t); g.linearRampToValueAtTime(0, t + 0.12); war.quelle.onended = null; war.quelle.stop(t + 0.15); }
   }
-  function still() { const war = aktuelle; aktuelle = null; if (kann) speechSynthesis.cancel(); if (war) pegel(soll(), 1.5); }
   // Gibt false zurück, wenn nicht gesprochen wird
   function sprich(text, fertig) {
-    still(); if (!an.stimme || !kann) return false;
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.88; u.pitch = 0.96;
-    const v = wahl(); if (v) u.voice = v;
-    u.onend = u.onerror = () => { if (aktuelle === u) { aktuelle = null; pegel(soll(), 2); if (fertig) fertig(); } };
-    aktuelle = u; pegel(soll(), 0.6); speechSynthesis.speak(u);
+    still(); const roh = aufnahme(text); if (!an.stimme || !ctx || !roh) return false;
+    const ich = aktuelle = {};
+    const ende = () => { if (aktuelle !== ich) return; clearTimeout(ich.wache); aktuelle = null; pegel(soll(), 2); if (fertig) fertig(); };
+    const b = atob(roh), d = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) d[i] = b.charCodeAt(i);
+    pegel(soll(), 0.6);
+    ctx.decodeAudioData(d.buffer, (ton) => {
+      if (aktuelle !== ich) return;
+      ich.quelle = ctx.createBufferSource(); ich.quelle.buffer = ton; ich.laut = ctx.createGain();
+      ich.quelle.connect(ich.laut).connect(sprecher); ich.quelle.onended = ende; ich.quelle.start();
+      ich.wache = setTimeout(ende, ton.duration * 1000 + 1500); // falls das Ende nie gemeldet wird
+    }, ende);
     return true;
   }
-  if (kann) speechSynthesis.getVoices();
   return {
     an, start, schale, sprich, still, spricht: () => !!aktuelle,
     musik(ja) { laeuft = ja; pegel(soll(), ja ? 5 : 1.5); },
